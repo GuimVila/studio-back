@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Mail\VerifyAccountEmail;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
@@ -25,11 +27,14 @@ class AuthController extends Controller
             'password' => Hash::make($validated['password']),
         ]);
 
+        Mail::to($user->email)->send(new VerifyAccountEmail($user));
+
         $token = $user->createToken('website')->plainTextToken;
 
         return response()->json([
             'user' => $user,
             'token' => $token,
+            'email_verification_sent' => true,
         ], 201);
     }
 

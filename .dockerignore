@@ -1,0 +1,12 @@
+**
+!app/**
+!bootstrap/app.php
+!bootstrap/providers.php
+!composer.json
+!composer.lock
+!config/**
+!database/migrations/**
+!resources/views/**
+!routes/**
+!public/index.php
+!artisan

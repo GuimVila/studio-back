@@ -1,0 +1,63 @@
+name: studio
+x-api: &api
+  image: studio-api:${RELEASE:-local}
+  build:
+    context: ..
+    dockerfile: deploy/Dockerfile
+  env_file: ${STUDIO_ENV:-./production.env}
+  environment:
+    APP_ENV: production
+    APP_DEBUG: "false"
+    APP_URL: https://api.guillemvila.com
+    FRONTEND_URL: https://www.guillemvila.com
+    LOG_CHANNEL: stderr
+    DB_CONNECTION: sqlite
+    DB_DATABASE: /data/studio.sqlite
+    DB_FOREIGN_KEYS: "true"
+    BROADCAST_CONNECTION: reverb
+    REVERB_APP_ID: studio
+    REVERB_HOST: realtime
+    REVERB_PORT: 8080
+    REVERB_SCHEME: http
+    REVERB_SERVER_HOST: 0.0.0.0
+    REVERB_SERVER_PORT: 8080
+    REVERB_ALLOWED_ORIGINS: www.guillemvila.com,guillemvila.com
+    SESSION_SECURE_COOKIE: "true"
+  volumes:
+    - records:/data
+  restart: unless-stopped
+services:
+  web:
+    image: studio-web:${RELEASE:-local}
+    build:
+      context: ${STUDIO_WEB:-../../studio-front}
+      dockerfile: deploy/Dockerfile
+    environment:
+      NUXT_PUBLIC_API_BASE: https://api.guillemvila.com/api
+      NUXT_PUBLIC_REVERB_KEY: ${REVERB_APP_KEY:?missing public key}
+      NUXT_PUBLIC_REVERB_HOST: api.guillemvila.com
+      NUXT_PUBLIC_REVERB_PORT: "443"
+      NUXT_PUBLIC_REVERB_SCHEME: https
+    restart: unless-stopped
+  api: *api
+  realtime:
+    <<: *api
+    command: ["php","artisan","reverb:start"]
+  migrate:
+    <<: *api
+    profiles: [maintenance]
+    restart: "no"
+    command: ["php","artisan","migrate","--force","--no-interaction"]
+  edge:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+    depends_on: [api, realtime, web]
+volumes:
+  records:
+  certificates:

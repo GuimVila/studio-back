@@ -1,0 +1,27 @@
+guillemvila.com {
+  redir https://www.guillemvila.com{uri} permanent
+}
+www.guillemvila.com {
+  encode zstd gzip
+  reverse_proxy web:3000
+}
+api.guillemvila.com {
+  handle /app/* {
+    reverse_proxy realtime:8080
+  }
+  @api path /api/* /up
+  handle @api {
+    request_body {
+      max_size 2MB
+    }
+    reverse_proxy api:9000 {
+      transport fastcgi {
+        root /srv/api/public
+        env SCRIPT_FILENAME /srv/api/public/index.php
+        env SCRIPT_NAME /index.php
+        env HTTPS on
+      }
+    }
+  }
+  respond 404
+}

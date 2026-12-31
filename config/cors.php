@@ -20,8 +20,14 @@ return [
     'allowed_methods' => ['*'],
 
     'allowed_origins' => [
-        'http://localhost:3000',
-        'http://127.0.0.1:3000',
+        ...(env('APP_ENV') === 'local' ? [
+            'http://localhost:3000',
+            'http://127.0.0.1:3000',
+            'http://localhost:3100',
+            'http://localhost:3101',
+            'http://127.0.0.1:3101',
+            'http://[::1]:3101',
+        ] : []),
         'https://guillemvila.com',
         'https://www.guillemvila.com',
     ],

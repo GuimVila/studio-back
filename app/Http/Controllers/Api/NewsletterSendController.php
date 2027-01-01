@@ -22,14 +22,18 @@ class NewsletterSendController extends Controller
         $validated = $request->validate([
             'resource_key' => ['required', 'string', 'max:255'],
             'title' => ['required', 'string', 'max:255'],
-            'excerpt' => ['required', 'string', 'max:1000'],
+            'excerpt' => ['required', 'string', 'max:5000'],
             'url' => ['required', 'url', 'max:2048'],
+            // What was published: an article (the default), a poem or a song
+            'kind' => ['sometimes', 'string', 'in:' . implode(',', NewsletterNewResource::KINDS)],
         ]);
+
+        $validated['kind'] ??= NewsletterNewResource::KIND_RESOURCE;
 
         if (NewsletterSend::where('resource_key', $validated['resource_key'])->exists()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Aquest recurs ja s’ha enviat.',
+                'message' => 'Aquesta publicació ja s’ha enviat.',
             ], 409);
         }
 

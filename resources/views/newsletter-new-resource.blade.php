@@ -3,12 +3,12 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Nou recurs publicat</title>
+    <title>{{ $label }}</title>
 </head>
 
 <body style="margin:0; padding:0; background:#0a0a0a; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif; color:#ffffff;">
     <div style="display:none; max-height:0; overflow:hidden; opacity:0; color:transparent;">
-        Nou recurs publicat: {{ $resource['title'] }}
+        {{ $label }}: {{ $resource['title'] }}
     </div>
 
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#0a0a0a;">
@@ -31,7 +31,7 @@
                                 <tr>
                                     <td style="padding:34px 32px 30px 32px;">
                                         <p style="margin:0 0 10px 0; color:#d08a3f; font-size:13px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase;">
-                                            Nou recurs publicat
+                                            {{ $label }}
                                         </p>
 
                                         <h1 style="margin:0 0 16px 0; color:#ffffff; font-size:32px; line-height:1.18; font-weight:900;">
@@ -39,7 +39,8 @@
                                         </h1>
 
                                         <p style="margin:0 0 28px 0; color:#b0b0b0; font-size:16px; line-height:1.7;">
-                                            {{ $resource['excerpt'] }}
+                                            {{-- line breaks are kept, so a poem keeps its lines --}}
+                                            {!! nl2br(e($resource['excerpt'])) !!}
                                         </p>
 
                                         <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 28px 0;">
@@ -47,7 +48,7 @@
                                                 <td align="center" bgcolor="#d08a3f" style="border-radius:10px; box-shadow:0 12px 28px rgba(208,138,63,0.28);">
                                                     <a href="{{ $resource['url'] }}"
                                                         style="display:inline-block; padding:14px 24px; color:#0a0a0a; font-size:16px; line-height:20px; font-weight:800; text-decoration:none; border-radius:10px;">
-                                                        Llegir recurs
+                                                        {{ $button }}
                                                     </a>
                                                 </td>
                                             </tr>
